@@ -8,7 +8,7 @@ mod fixed;
 mod kline;
 mod metrics;
 mod parser;
-mod simulator;
+mod hft_simulator;
 mod timeutil;
 
 use book::Book;
@@ -16,7 +16,7 @@ use config::get_config;
 use fix::message::get;
 use fix::session::Session;
 use fixed::{fmt_fixed, fmt_obi};
-use simulator::HftSimulator;
+use hft_simulator::HftSimulator;
 use std::{
     collections::VecDeque,
     fs::{File, OpenOptions},

@@ -39,7 +39,7 @@ path = "src/bin/train_model/train.rs"
 
 [[bin]]
 name = "backtest"
-path = "src/bin/backtest_model/backtest.rs"
+path = "src/bin/backtest/main.rs"
 
 [[bin]]
 name = "aggregate"

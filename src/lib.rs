@@ -12,3 +12,4 @@ pub mod intraday_features;
 pub mod intraday_model;
 pub mod intraday_flow;
 pub mod kline;
+pub mod features;

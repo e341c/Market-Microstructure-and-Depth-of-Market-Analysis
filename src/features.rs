@@ -6,7 +6,7 @@
 use std::error::Error;
 use std::fmt;
 
-use market_microstructure::kline::Kline;
+use crate::kline::Kline;
 
 /// Periods used by the feature builder. SMA and EMA use the same fast/slow
 /// periods; the remaining periods can be set independently.

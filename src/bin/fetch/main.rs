@@ -37,7 +37,7 @@ pub struct AggTrade {
 
 #[derive(Debug, Deserialize, Serialize)]
 #[allow(dead_code)]
-pub struct Kline {
+pub struct KlineApi {
     pub open_time: i64,
     pub open: String,
     pub high: String,
@@ -52,36 +52,11 @@ pub struct Kline {
     pub ignore: String,
 }
 
-// #[derive(Debug, Deserialize, Serialize)]
-// pub struct Kline {
-//     pub open_time_ms: i64,
-//     /// Unix timestamp (milliseconds) at the close of this 1-minute candle.
-//     pub close_time_ms: i64,
-//     pub open: String,
-//     pub high: String,
-//     pub low: String,
-//     pub close: String,
-//     /// Base-asset volume from the candle.
-//     pub base_volume: String,
-//     /// Quote notional volume, if the source provides it.
-//     pub quote_volume: Option<f64>,
-// }
-// #[derive(Clone, Copy, Debug, Deserialize, Serialize)]
-// pub struct Kline {
-//     pub open_time_ms: i64,
-//     /// Unix timestamp (milliseconds) at the close of this 1-minute candle.
-//     pub close_time_ms: i64,
-//     pub open: f64,
-//     pub high: f64,
-//     pub low: f64,
-//     pub close: f64,
-//     /// Base-asset volume from the candle.
-//     pub base_volume: f64,
-//     /// Quote notional volume, if the source provides it.
-//     pub quote_volume: Option<f64>,
-// }
-
-pub fn fetchklines(url: &str, interval: &str, limit: &str) -> Result<Vec<Kline>, Box<dyn Error>> {
+pub fn fetchklines(
+    url: &str,
+    interval: &str,
+    limit: &str,
+) -> Result<Vec<KlineApi>, Box<dyn Error>> {
     let total: usize = limit.parse()?;
     let url = format!("{}/api/v3/klines", url);
     let client = Client::new();
@@ -101,7 +76,7 @@ pub fn fetchklines(url: &str, interval: &str, limit: &str) -> Result<Vec<Kline>,
             request = request.query(&[("endTime", end.to_string())]);
         }
 
-        let mut batch: Vec<Kline> = request.send()?.error_for_status()?.json()?;
+        let mut batch: Vec<KlineApi> = request.send()?.error_for_status()?.json()?;
 
         if batch.is_empty() {
             break;
@@ -351,7 +326,7 @@ pub fn fetchklines_range(
     interval: &str,
     start_time_ms: i64,
     end_time_ms: i64,
-) -> Result<Vec<Kline>, Box<dyn Error>> {
+) -> Result<Vec<KlineApi>, Box<dyn Error>> {
     if start_time_ms > end_time_ms {
         return Err(std::io::Error::new(
             std::io::ErrorKind::InvalidInput,
@@ -364,7 +339,7 @@ pub fn fetchklines_range(
 
     let url = format!("{}/api/v3/klines", url);
     let client = Client::new();
-    let mut klines: Vec<Kline> = Vec::new();
+    let mut klines: Vec<KlineApi> = Vec::new();
     let mut cursor = start_time_ms;
 
     loop {
@@ -374,7 +349,7 @@ pub fn fetchklines_range(
             ("limit", BATCH_LIMIT.to_string()),
         ];
 
-        let batch: Vec<Kline> = client
+        let batch: Vec<KlineApi> = client
             .get(&url)
             .query(&[("symbol", "BTCUSDT"), ("interval", interval)])
             .query(&params)
@@ -446,13 +421,16 @@ pub fn fetchklines_range(
 fn main() {
     let url = "https://api.binance.com";
     let interval = "1m";
-    let limit = "200000";
+    // let limit = "200000";
 
-    // let klines = fetchklines_range(url, interval, 1765101000000, 1771459140000)
-    //     .expect("cannot fetch klines range");
+    let start_time: i64 = 1577836800000;
+    let end_time: i64 = 1795564800000;
 
-    let test_start_time: i64 = 1789461300000;
-    let test_end_time: i64 = 1795461240000;
+    let _: Vec<KlineApi> =
+        fetchklines_range(url, interval, start_time, end_time).expect("cannot fetch klines range");
 
-    fetch_agg_trades_range(url, test_start_time, test_end_time);
+    // let test_start_time: i64 = 1789461300000;
+    // let test_end_time: i64 = 1795461240000;
+
+    // fetch_agg_trades_range(url, test_start_time, test_end_time);
 }
